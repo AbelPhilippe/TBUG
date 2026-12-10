@@ -6,12 +6,9 @@ import colorama
 
 from urllib.parse import urljoin, urlparse, urlencode
 from bs4 import BeautifulSoup
-#----------------------------------------------------------------------#
-
-
-#----------------------------------------------------------------------#
+#-----------------------------------------------------------
 #         Default payloads for SQL Injection and XSS testing 
-#----------------------------------------------------------------------#
+
 SQLI_PAYLOADS = [
     "' OR '1'='1",
     "' OR '1'='1' -- ",
@@ -42,9 +39,6 @@ XSS_PAYLOADS = [
 TIMEOUT = 10
 THREADS = 5
 
-#--------#
-# BANNER #
-#--------#
 def get_banner():
     return f"""
 {colorama.Fore.LIGHTMAGENTA_EX}
@@ -117,9 +111,6 @@ def parse_arguments():
         help="Target list file"
     )
 
-    # ===============================
-    # General
-    # ===============================
     parser.add_argument(
         "-o", "--output",
         default="scan_results.txt"
@@ -135,9 +126,6 @@ def parse_arguments():
         action="store_true"
     )
 
-    # ===============================
-    # Performance
-    # ===============================
     parser.add_argument(
         "-t", "--threads",
         type=int,
@@ -150,20 +138,18 @@ def parse_arguments():
         default=TIMEOUT
     )
 
-    # ===============================
-    # Payloads
-    # ===============================
     parser.add_argument("--sqli-payloads")
     parser.add_argument("--xss-payloads")
 
     return parser
 
 
-#============================================================================#
+#===================================================================#
 # Here we will implement the core scanning logic, including functions
 # to test for SQL Injection and XSS vulnerabilities. 
 # We will also handle threading and output management.
-#============================================================================#
+#===================================================================#
+
 
 def is_valid_url(url):
     try:
@@ -188,10 +174,7 @@ def is_same_domain(base_url, target_url):
     except Exception as e:
         print(f"{colorama.Fore.RED}[-] Error comparing domains: {e}{colorama.Style.RESET_ALL}")
         return False
-    
-#=============================#
-# CRAWLER
-#=============================#
+
 
 def crawl(start_url):
     to_visit = [start_url]
@@ -235,10 +218,6 @@ def crawl(start_url):
 
     return urls
 
-#=============================#
-# GET Params extraction
-#=============================#
-
 def extract_get_parameters(url):
     parsed = urlparse(url)
     params = {}
@@ -250,10 +229,6 @@ def extract_get_parameters(url):
                 params[key] = "1"
 
     return params
-
-#=============================#
-# SQL Injection Scanner
-#=============================#
 
 def scan_sqli(url):
     params = extract_get_parameters(url)
@@ -294,10 +269,6 @@ def scan_sqli(url):
                 print(f"{colorama.Fore.YELLOW}    Response difference: {diff}")
                 print(f"{colorama.Fore.MAGENTA}-" * 60)
 
-#=============================#
-# XSS Scanner
-#=============================#
-
 def scan_xss(url):
     params = extract_get_parameters(url)
 
@@ -324,9 +295,6 @@ def scan_xss(url):
                 print(f"{colorama.Fore.LIGHTCYAN_EX}    Payload: {payload}")
                 print(f"{colorama.Fore.MAGENTA}-" * 60)
 
-#------------------#
-# Main Function
-#------------------#
 
 def main():
     try:
@@ -359,16 +327,10 @@ def main():
         verbose = args.verbose
         silent = args.silent
 
-        # ===============================
-        # Verbose
-        # ===============================
         if verbose:
             print(f"{colorama.Fore.LIGHTMAGENTA_EX}[+] Threads: {threads}")
             print(f"{colorama.Fore.LIGHTMAGENTA_EX}[+] Timeout: {timeout}")
 
-        # ===============================
-        # Target
-        # ===============================
         targets = []
 
         if url:
@@ -393,9 +355,7 @@ def main():
             print(f"{colorama.Fore.LIGHTYELLOW_EX}[-] No valid targets found")
             sys.exit(1)
 
-        # ===============================
-        # Start Scan
-        # ===============================
+            
         for target in targets:
 
             if not silent:
